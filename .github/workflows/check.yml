@@ -1,0 +1,17 @@
+name: Check WorldWork
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: dotnet build WorldWork.slnx -c Release
+      - run: dotnet run --no-build --project src/WorldWork -c Release -- build
+      - run: dotnet run --no-build --project tests/WorldWork.Tests -c Release

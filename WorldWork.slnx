@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="src/WorldWork/WorldWork.csproj" />
+  <Project Path="src/WorldWork.Contracts/WorldWork.Contracts.csproj" />
+  <Project Path="tests/WorldWork.Tests/WorldWork.Tests.csproj" />
+</Solution>

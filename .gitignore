@@ -1,0 +1,13 @@
+/.local/
+.env
+.env.*
+*.key
+*.pfx
+.vs/
+bin/
+obj/
+__pycache__/
+dist/
+artifacts/
+node_modules/
+*.user

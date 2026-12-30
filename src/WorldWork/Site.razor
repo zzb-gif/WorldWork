@@ -1,0 +1,122 @@
+@using Microsoft.AspNetCore.Components
+@using WorldWork.Contracts
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@(Current?.Name ?? "认识陌生工作") · WorldWork</title>
+    <meta name="description" content="@(Current?.Summary ?? "从没听说过的职业开始，了解每天做什么、需要哪些准备，以及怎样先试一次。")" />
+    <link rel="stylesheet" href="site.css" />
+    <script defer src="catalog.js"></script>
+</head>
+<body>
+<header><div class="bar wrap">
+    <a class="brand" href="index.html"><svg width="34" height="34" aria-hidden="true"><use href="icons.svg#brand"/></svg>WorldWork</a>
+    <span class="divider"></span><span class="section">认识陌生工作</span>
+    <a class="github" href="@Repo" target="_blank" rel="noopener noreferrer"><svg width="19" height="19" aria-hidden="true"><use href="icons.svg#git"/></svg>参与共建 <span>↗</span></a>
+</div></header>
+<main class="wrap">
+@if (Current is null)
+{
+    <section class="intro">
+        <div class="intro-copy">
+            <div class="eyebrow"><i></i> 中国职业图鉴 <b>/</b> 第 01 辑</div>
+            <h1>认识陌生工作<span>。</span></h1>
+            <p>从日常任务、入行准备到一次小练习，<br class="mobile"/>看看这个世界还有哪些事可以做。</p>
+            <div class="search enhanced"><svg width="22" height="22" aria-hidden="true"><use href="icons.svg#search"/></svg>
+                <input type="search" id="query" aria-label="搜索职业、技能或任务" maxlength="80" placeholder="搜索职业、技能或任务，如「纸样」" />
+                <kbd>/</kbd>
+            </div>
+        </div>
+        <img class="art" src="atlas.svg" alt="" />
+    </section>
+    <section aria-labelledby="catalog-title" id="directory">
+        <div class="toolbar">
+            <h2 id="catalog-title">职业目录</h2>
+            <span class="count" aria-live="polite">共 <b id="count">@Catalog.All.Count</b> 种工作</span>
+            <label class="mode enhanced"><svg width="18" height="18" aria-hidden="true"><use href="icons.svg#filter"/></svg>
+            <select aria-label="按工作方式示例筛选" id="mode"><option value="">全部工作方式</option>
+                @foreach(var mode in Catalog.All.Select(x => x.Mode).Distinct()) {<option>@mode</option>}
+            </select></label>
+        </div>
+        <div class="filters enhanced" aria-label="选择领域" role="group">
+            <button data-field="" aria-pressed="true">全部领域</button>
+            @foreach(var field in Fields){<button data-field="@field" aria-pressed="false">@field</button>}
+        </div>
+        <noscript>当前已显示所有工作，点击任意名称即可查看档案。</noscript>
+        <div class="grid">
+            @foreach(var w in Ordered)
+            {
+                <a class="card" href="@Link(w)" data-field="@w.Field" data-mode="@w.Mode" data-search="@Search(w)">
+                    <div class="cardtop"><span class="icon @Tone(w)"><svg aria-hidden="true"><use href="@Icon(w)"/></svg></span><span class="tag">@w.Field</span></div>
+                    <h3>@w.Name</h3>
+                    <p>@w.Summary</p>
+                    <div class="bottom"><span>@w.Mode 示例</span><span class="arrow" aria-hidden="true">↗</span></div>
+                </a>
+            }
+        </div>
+        <div id="empty" hidden><h3>这批档案里还没找到</h3><p>换个关键词，或清除筛选看看其他工作。</p><button id="reset">查看全部工作</button></div>
+        <p class="note">目前收录 @Fields.Length 个领域的 @Catalog.All.Count 种工作，并非全国职业总量。工作方式只展示一种可能，点开档案可查看资料依据。</p>
+    </section>
+}
+else
+{
+    var w = Current;
+    var s = Catalog.GetSource(w.SourceId);
+    <nav><a id="back" href="index.html#directory">← 返回职业目录</a> <span>/</span> @w.Field</nav>
+    <article>
+        <div class="lead @Tone(w)">
+            <span class="icon"><svg aria-hidden="true"><use href="@Icon(w)"/></svg></span>
+            <div><div class="eyebrow">@s.Region · @w.Field</div><h1>@w.Name</h1><p>@w.Summary</p></div>
+        </div>
+        <div class="columns">
+            <div>
+                <section><h2>每天做什么</h2><p>@w.Customer</p>
+                    <ol>@foreach(var task in w.Tasks){<li>@task</li>}</ol>
+                    <a class="inline" href="#source">查看职业定义和任务依据 ↓</a>
+                </section>
+                <section><h2>怎样入门</h2>
+                    <h3>需要的能力</h3><p>@w.Skills</p><h3>学习路径建议</h3><p>@w.Learning</p>
+                    <h3>先核实的条件</h3><p>@w.Check</p>
+                    <p class="note">能力建议不等同于法定准入要求。具体资质与用人条件请按所在地和实际任务另行核实。</p>
+                </section>
+                <section><h2>收获和代价</h2><h3>除了收入</h3><p>@w.Reward</p><h3>留意风险</h3><p>@w.Risk</p></section>
+            </div>
+            <div>
+                <section class="exercise"><div class="eyebrow">动手体验</div><h2>先试一次</h2><p>@w.Exercise</p></section>
+                <section><h2>钱从哪里来</h2><span class="pill">@w.Mode · 情景示例</span>
+                    <h3>收入方式</h3><p>@w.Income</p><h3>至少准备多少钱</h3><p>@w.Capital</p>
+                    <p class="note">收入区间和最低自备资金暂缺可靠的地区样本，金额未知。</p>
+                </section>
+                <section id="source"><h2>资料与边界</h2><a class="inline" href="@(s.Url+"#page="+w.Page)" target="_blank" rel="noopener noreferrer">@s.Title ↗</a>
+                    <p>PDF 第 @w.Page 页 · @w.Code<br/>核对日期 @s.Checked.ToString("yyyy-MM-dd")</p>
+                    <p class="note">公示稿用于核对名称与任务，不能代替现行准入规定。服务场景、收支、学习路径和练习均为编辑整理与建议。</p>
+                    <a class="inline" href="@(Repo+"/blob/main/data/cn/work/"+w.Id+".json")">查看原始条目 ↗</a>
+                </section>
+            </div>
+        </div>
+    </article>
+    <h2>同领域的其他工作</h2>
+    <div class="more">@foreach(var item in Catalog.All.Where(x=>x.Field==w.Field && x.Id!=w.Id)){<a href="@Link(item)">@item.Name ↗</a>}</div>
+}
+</main>
+<footer class="wrap"><span>WorldWork · v0.1.0</span><a href="https://creativecommons.org/licenses/by-nc/4.0/">原创职业资料 CC BY-NC 4.0</a><a href="@(Repo+"/blob/main/CONTRIBUTING.md")">如何贡献 ↗</a></footer>
+</body>
+</html>
+@code {
+    [Parameter, EditorRequired] public IWorkCatalog Catalog {get;set;} = default!;
+    [Parameter] public Work? Current {get;set;}
+    const string Repo = "https://github.com/zzb-gif/WorldWork";
+    static readonly string[] Featured = ["pattern","agtech","coffee","animation","robot","flowers","drone","tea","crop","cutting","editing","training","farm","pastry","sewing"];
+    static int Order(Work work)
+    {
+        var index = Array.IndexOf(Featured, work.Id);
+        return index < 0 ? int.MaxValue : index;
+    }
+    IEnumerable<Work> Ordered => Catalog.All.OrderBy(Order);
+    string[] Fields => Ordered.Select(w=>w.Field).Distinct().ToArray();
+    string Tone(Work w) => "tone" + Array.IndexOf(Fields,w.Field) % 5;
+    static string Link(Work w) => $"work-{w.Id}.html";
+    static string Icon(Work w) => "icons.svg#" + (Featured.Contains(w.Id) ? w.Id : "book");
+    static string Search(Work w) => string.Join(' ',w.Keywords.Concat(w.Tasks).Append(w.Skills).Append(w.Learning).Append(w.Code));
+}
