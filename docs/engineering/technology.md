@@ -8,6 +8,7 @@
 2. [生成器](../../src/WorldWork/Program.cs) 通过 [Razor 模板](../../src/WorldWork/Site.razor) 输出目录和按 ID 命名的独立详情页。模板对资料编码，图标仅从版本控制内的 SVG 源码嵌入。dist 为生成目录。对外分发只取干净构建产物并附带许可。
 3. 原生 CSS 和 JavaScript 提供响应式布局、组合筛选及目录返回。筛选词写入当前页面 URL 便于刷新恢复。不要输入私人信息。没有账号、画像、分析脚本或推荐接口。禁用脚本可以浏览静态链接。
 4. [回归程序](../../tests/WorldWork.Tests/Program.cs) 以非零退出码表示失败。检查无效输入、资料与页面一致性及内部链接。GitHub Actions 只运行构建和检查，不自动部署。
+5. 发布后新增的[证据核对工具](../../tools/WorldWork.Review/Program.cs)从 Git 基准提交和当前文件提取字段差异，与本次新增的修订记录逐项核对。仅作用于资料 PR 的审核，读者构建和使用离线包不依赖 Git。修改资料与修改审核代码分开提交，详见[审核说明](../../reviews/README.md)。
 
 ## 扩展原则
 

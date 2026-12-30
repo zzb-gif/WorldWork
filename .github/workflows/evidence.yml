@@ -1,0 +1,29 @@
+name: Review changed claims
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  evidence:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Keep catalog edits separate from code and review policy
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if ! git diff --quiet "$BASE_SHA" HEAD -- data/cn reviews/changes; then
+            git diff --exit-code --name-only "$BASE_SHA" HEAD -- .github tools src tests WorldWork.slnx
+          fi
+      - run: dotnet run --project tools/WorldWork.Review -c Release -- self-test
+      - name: Match changed fields to new review records
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: dotnet run --no-build --project tools/WorldWork.Review -c Release -- check "$BASE_SHA"
