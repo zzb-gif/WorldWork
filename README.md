@@ -25,7 +25,7 @@ dotnet run --no-build --project tests/WorldWork.Tests -c Release
 
 ## 参与开发
 
-- **懂行业**　从[服装制版师](data/cn/work/pattern.json)看资料格式。可以通过 [Issue](https://github.com/zzb-gif/WorldWork/issues/new/choose) 提出纠错，或只改 JSON 发起拉取请求。详见[贡献指南](CONTRIBUTING.md)。
+- **懂行业**　可以直接通过 [Issue](https://github.com/zzb-gif/WorldWork/issues/new/choose) 提出纠错。提交资料 PR 时请附[逐项依据和修改原因](reviews/README.md)。自动检查不会判定内容真假，维护者需要核对原文。详见[贡献指南](CONTRIBUTING.md)。
 - **写代码**　先看[模块清单和扩展顺序](docs/plan.md)、[C# 接口](src/WorldWork.Contracts/Modules.cs)、[构建过程](docs/engineering/technology.md)和[验收标准](prompts/01-first-release.md)。只有职业目录已实现。其余接口供协作设计，尚无服务和可调用的网络端点。
 - **理解产品**　阅读[产品全景](docs/product/scope.md)、[设计案例](docs/design/occupation-map.md)、[资料来源](docs/research/sources.md)、[决策记录](docs/decisions.md)和[项目进度](STATUS.md)。
 
